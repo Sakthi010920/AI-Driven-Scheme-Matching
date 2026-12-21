@@ -1,0 +1,551 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Profile | SchemeConnect AI</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5fb;
+    color: #18324b;
+}
+
+header {
+    background: white;
+    padding: 22px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    color: #174ea6;
+}
+
+.logo span { color: #18a779; }
+
+.back {
+    color: #174ea6;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.container {
+    max-width: 2000px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.intro {
+    background: linear-gradient(120deg,#174ea6,#2563eb);
+    color: white;
+    padding: 32px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+.intro h1 {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.intro p {
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+.form-card {
+    background: white;
+    padding: 35px;
+    border-radius: 15px;
+    box-shadow: 0 4px 18px rgba(0,0,0,.05);
+    margin-bottom: 25px;
+}
+
+.form-card h2 {
+    color: #174ea6;
+    font-size: 23px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #e5eaf2;
+    padding-bottom: 15px;
+}
+
+.section-info {
+    color: #64748b;
+    font-size: 15px;
+    margin: -12px 0 22px;
+    line-height: 1.6;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 22px;
+}
+
+.field label {
+    display: block;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 9px;
+}
+
+.field input,
+.field select {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+    background: white;
+}
+
+.field input:focus,
+.field select:focus {
+    outline: 2px solid #2563eb;
+    border-color: #2563eb;
+}
+
+.full { grid-column: 1 / -1; }
+
+.save-btn {
+    display: block;
+    width: 100%;
+    padding: 17px;
+    border: none;
+    border-radius: 9px;
+    background: #18a779;
+    color: white;
+    font-size: 19px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.save-btn:hover { background: #12865f; }
+
+.flash {
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 16px;
+}
+
+.flash.success { background: #dcfce7; color: #166534; }
+.flash.error { background: #fee2e2; color: #991b1b; }
+
+.loading-message {
+    font-size: 14px;
+    color: #64748b;
+    margin-top: 7px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    background: #102a43;
+    color: #cbd5e1;
+    margin-top: 35px;
+}
+
+@media(max-width:650px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .full { grid-column: auto; }
+    .form-card { padding: 22px; }
+    .intro h1 { font-size: 24px; }
+    .logo { font-size: 21px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">SchemeConnect <span>AI</span></div>
+    <a href="{{ url_for('dashboard') }}" class="back">← Dashboard</a>
+</header>
+
+<main class="container">
+
+<section class="intro">
+    <h1>My Business Profile 👋</h1>
+    <p>
+        Tell us about yourself and your business.
+        This information helps us identify government schemes
+        that may support your business.
+    </p>
+</section>
+
+<form method="POST">
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        {% if message != "Verified government scheme added successfully." %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endif %}
+    {% endfor %}
+{% endwith %}
+
+<section class="form-card">
+    <h2>👤 Personal Information</h2>
+
+    <div class="form-grid">
+
+        <div class="field">
+            <label>Phone Number</label>
+            <input type="tel" name="phone"
+            value="{{ profile['phone'] or '' if profile else '' }}"
+            placeholder="Enter your phone number">
+        </div>
+
+        <div class="field">
+            <label>Age</label>
+            <input type="number" name="applicant_age"
+            min="1" max="120"
+            value="{{ profile['applicant_age'] or '' if profile else '' }}"
+            placeholder="Enter your age">
+        </div>
+
+        <div class="field">
+            <label>State / Union Territory *</label>
+            <select name="state" id="state" required
+            data-saved-state="{{ profile['state'] if profile else '' }}">
+                <option value="">Loading states...</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label>District *</label>
+            <select name="district" id="district" required disabled
+            data-saved-district="{{ profile['district'] if profile else '' }}">
+                <option value="">Select state first</option>
+            </select>
+            <p class="loading-message" id="locationMessage"></p>
+        </div>
+
+        <div class="field">
+            <label>Social Category</label>
+            <select name="social_category">
+                <option value="">Select category</option>
+                {% for item in ['General', 'OBC', 'SC', 'ST', 'Other'] %}
+                <option value="{{ item }}"
+                {% if profile and profile['social_category'] == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label>Gender</label>
+            <select name="gender">
+                <option value="">Select gender</option>
+                {% for item in ['Male', 'Female', 'Other'] %}
+                <option value="{{ item }}"
+                {% if profile and profile['gender'] == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label>Education Qualification</label>
+            <select name="education_level">
+                <option value="">Select qualification</option>
+                {% for item in ['No Formal Education', 'Below Class 8', 'Class 8 Pass', 'Class 10 Pass', 'Class 12 Pass', 'Diploma', 'Graduate', 'Postgraduate', 'Other'] %}
+                <option value="{{ item }}"
+                {% if profile and profile['education_level'] == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label>Annual Family Income (₹)</label>
+            <input type="number" name="annual_family_income"
+            min="0" step="0.01"
+            value="{{ profile['annual_family_income'] or '' if profile else '' }}"
+            placeholder="Example: 250000">
+        </div>
+
+    </div>
+</section>
+
+<section class="form-card">
+    <h2>🏢 Business Information</h2>
+
+    <div class="form-grid">
+
+        <div class="field">
+            <label>Business Name</label>
+            <input type="text" name="business_name"
+            value="{{ profile['business_name'] or '' if profile else '' }}"
+            placeholder="Enter your business name">
+        </div>
+
+        <div class="field">
+            <label>Business Type</label>
+            <select name="business_type">
+                <option value="">Select business type</option>
+                {% for item in [
+                    'Manufacturing', 'Agriculture', 'Food Processing',
+                    'Retail', 'Service', 'Technology', 'Construction',
+                    'Labour Services', 'Road Contracting', 'Plumbing',
+                    'Electrical Work', 'Painting', 'Carpentry',
+                    'Tailoring', 'Other'
+                ] %}
+                <option value="{{ item }}"
+                {% if profile and profile['business_type'] == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label>Business Stage</label>
+            <select name="business_stage">
+                <option value="">Select business stage</option>
+                {% for item in ['Planning', 'Starting', 'Already Running', 'Expanding'] %}
+                <option value="{{ item }}"
+                {% if profile and profile['business_stage'] == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label>Investment Required (₹)</label>
+            <input type="number" name="investment_required"
+            min="0" step="0.01"
+            value="{{ profile['investment_required'] or '' if profile else '' }}"
+            placeholder="Example: 500000">
+        </div>
+
+        <div class="field">
+            <label>Total Project Cost (₹)</label>
+            <input type="number" name="project_cost"
+            min="0" step="0.01"
+            value="{{ profile['project_cost'] or '' if profile else '' }}"
+            placeholder="Enter total project cost">
+        </div>
+
+        <div class="field">
+            <label>Project Location Type</label>
+            <select name="project_area">
+                <option value="">Select location type</option>
+                {% for item in ['Rural', 'Urban'] %}
+                <option value="{{ item }}"
+                {% if profile and profile['project_area'] == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field full">
+            <label>Business Location</label>
+            <input type="text" name="business_location"
+            value="{{ profile['business_location'] or '' if profile else '' }}"
+            placeholder="Village, town or city">
+        </div>
+
+    </div>
+</section>
+
+<section class="form-card">
+    <h2>📋 Previous Government Assistance</h2>
+    <p class="section-info">
+        These questions help identify scheme restrictions and
+        possible repeat-loan benefits. Select the correct answer.
+    </p>
+
+    <div class="form-grid">
+
+        <div class="field">
+            <label>Have you previously received a government subsidy?</label>
+            <select name="previous_government_subsidy">
+                <option value="">Select answer</option>
+                {% for item in ['Yes', 'No', 'Not Sure'] %}
+                <option value="{{ item }}"
+                {% if profile and profile['previous_government_subsidy'] == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label>Have you previously received a PMEGP or MUDRA loan?</label>
+            <select name="previous_pmegp_mudra_loan">
+                <option value="">Select answer</option>
+                {% for item in ['Yes', 'No', 'Not Sure'] %}
+                <option value="{{ item }}"
+                {% if profile and profile['previous_pmegp_mudra_loan'] == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field full">
+            <label>Has another family member received PMEGP assistance?</label>
+            <select name="family_member_received_pmegp">
+                <option value="">Select answer</option>
+                {% for item in ['Yes', 'No', 'Not Sure'] %}
+                <option value="{{ item }}"
+                {% if profile and profile['family_member_received_pmegp'] == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+    </div>
+</section>
+
+<button type="submit" class="save-btn">
+    Save My Business Profile
+</button>
+
+</form>
+</main>
+
+<footer>
+    © 2026 SchemeConnect AI. All Rights Reserved.
+</footer>
+
+<script>
+const stateSelect = document.getElementById("state");
+const districtSelect = document.getElementById("district");
+const locationMessage = document.getElementById("locationMessage");
+
+const savedState = stateSelect.dataset.savedState || "";
+const savedDistrict = districtSelect.dataset.savedDistrict || "";
+
+let stateData = [];
+
+function loadDistricts(stateName, selectedDistrict = "") {
+    districtSelect.innerHTML = "";
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Select district";
+    districtSelect.appendChild(placeholder);
+
+    const selectedState = stateData.find(item =>
+        item.state.trim() === stateName.trim()
+    );
+
+    if (!selectedState) {
+        districtSelect.disabled = true;
+        return;
+    }
+
+    selectedState.districts
+        .map(item => item.trim())
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b))
+        .forEach(district => {
+            const option = document.createElement("option");
+            option.value = district;
+            option.textContent = district;
+
+            if (district.toLowerCase() === selectedDistrict.trim().toLowerCase()) {
+                option.selected = true;
+            }
+
+            districtSelect.appendChild(option);
+        });
+
+    districtSelect.disabled = false;
+}
+
+stateSelect.addEventListener("change", function() {
+    loadDistricts(this.value);
+});
+
+async function loadIndianLocations() {
+    try {
+        locationMessage.textContent = "Loading states and districts...";
+
+        const response = await fetch(
+            "https://raw.githubusercontent.com/sab99r/Indian-States-And-Districts/master/states-and-districts.json",
+            { cache: "no-cache" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load location data");
+        }
+
+        const data = await response.json();
+
+        if (!data.states || !Array.isArray(data.states)) {
+            throw new Error("Invalid location data");
+        }
+
+        stateData = data.states
+            .filter(item => item.state && Array.isArray(item.districts))
+            .sort((a, b) => a.state.localeCompare(b.state));
+
+        stateSelect.innerHTML =
+            '<option value="">Select State / Union Territory</option>';
+
+        stateData.forEach(item => {
+            const option = document.createElement("option");
+            option.value = item.state.trim();
+            option.textContent = item.state.trim();
+
+            if (item.state.trim().toLowerCase() === savedState.trim().toLowerCase()) {
+                option.selected = true;
+            }
+
+            stateSelect.appendChild(option);
+        });
+
+        if (savedState) {
+            loadDistricts(savedState, savedDistrict);
+        } else {
+            districtSelect.innerHTML =
+                '<option value="">Select state first</option>';
+            districtSelect.disabled = true;
+        }
+
+        locationMessage.textContent =
+            "Select your state to see its districts.";
+
+    } catch (error) {
+        console.error("Location loading error:", error);
+
+        stateSelect.innerHTML =
+            '<option value="">Unable to load states</option>';
+
+        districtSelect.innerHTML =
+            '<option value="">Districts unavailable</option>';
+
+        districtSelect.disabled = true;
+
+        locationMessage.textContent =
+            "Unable to load locations. Please refresh the page.";
+    }
+}
+
+loadIndianLocations();
+</script>
+
+</body>
+</html>

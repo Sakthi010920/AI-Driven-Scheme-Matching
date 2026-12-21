@@ -1,0 +1,733 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SchemeConnect AI | Government Scheme Assistance</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f7f9fc;
+            color: #18324b;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .navbar {
+            background: white;
+            padding: 20px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            border-bottom: 1px solid #e5eaf0;
+        }
+
+        .logo {
+            color: #123b63;
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .logo span {
+            color: #168ac0;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .nav-actions select {
+    padding: 13px;
+    border: 2px solid #cbd8e5;
+    border-radius: 9px;
+    background: white;
+    color: #18324b;
+    font-size: 20px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-login {
+            color: #123b63;
+            border: 2px solid #cbd8e5;
+            background: white;
+        }
+
+        .btn-primary {
+            color: white;
+            background: #087db5;
+            border: 2px solid #087db5;
+        }
+
+        .btn-primary:hover {
+            background: #075d88;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #123b63, #176a9e);
+            padding: 75px 6%;
+            color: white;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .welcome-tag {
+            display: inline-block;
+            background: rgba(255,255,255,0.15);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 17px;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 {
+            font-size: clamp(36px, 5vw, 58px);
+            line-height: 1.2;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 span {
+            color: #77dcff;
+        }
+
+        .hero p {
+            max-width: 800px;
+            margin: auto;
+            color: #e0edf7;
+            font-size: 21px;
+            line-height: 1.8;
+        }
+
+        .hero-button {
+            margin-top: 35px;
+            background: #ffffff;
+            color: #123b63;
+            padding: 19px 35px;
+            font-size: 20px;
+        }
+
+        .hero-button:hover {
+            background: #eaf6fd;
+        }
+
+        .help-section {
+            padding: 75px 6%;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 45px;
+        }
+
+        .section-heading h2 {
+            color: #123b63;
+            font-size: clamp(30px, 4vw, 42px);
+            margin-bottom: 12px;
+        }
+
+        .section-heading p {
+            color: #63788d;
+            font-size: 19px;
+        }
+
+        .help-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .help-card {
+            background: white;
+            border: 2px solid #e2eaf2;
+            border-radius: 17px;
+            padding: 32px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            min-height: 160px;
+            transition: 0.2s;
+            color: #18324b;
+        }
+
+        .help-card:hover {
+            border-color: #168ac0;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(20,50,80,0.08);
+        }
+
+        .help-icon {
+            width: 85px;
+            height: 85px;
+            flex-shrink: 0;
+            background: #eaf6fd;
+            border-radius: 17px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 43px;
+        }
+
+        .help-card h3 {
+            color: #123b63;
+            font-size: 23px;
+            margin-bottom: 7px;
+        }
+
+        .help-card p {
+            color: #687c90;
+            font-size: 17px;
+        }
+
+        .arrow {
+            margin-left: auto;
+            font-size: 28px;
+            color: #168ac0;
+        }
+
+        .steps-section {
+            background: white;
+            padding: 75px 6%;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .step-card {
+            background: #f5f9fc;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: #087db5;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .step-card h3 {
+            font-size: 22px;
+            color: #123b63;
+            margin-bottom: 12px;
+        }
+
+        .step-card p {
+            color: #63788d;
+            font-size: 17px;
+        }
+
+        .voice-section {
+            padding: 70px 6%;
+            background: #eaf6fd;
+            text-align: center;
+        }
+
+        .voice-section h2 {
+            font-size: 34px;
+            color: #123b63;
+            margin-bottom: 15px;
+        }
+
+        .voice-section p {
+            max-width: 800px;
+            margin: auto;
+            font-size: 19px;
+            color: #526b80;
+        }
+
+        .voice-icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        .about-section {
+            padding: 75px 6%;
+            background: white;
+        }
+
+        .about-content {
+            max-width: 950px;
+            margin: auto;
+            text-align: center;
+        }
+
+        .about-content h2 {
+            color: #123b63;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .about-content p {
+            font-size: 19px;
+            color: #63788d;
+            line-height: 1.9;
+        }
+
+        .final-section {
+            background: #123b63;
+            color: white;
+            text-align: center;
+            padding: 75px 6%;
+        }
+
+        .final-section h2 {
+            font-size: 38px;
+            margin-bottom: 15px;
+        }
+
+        .final-section p {
+            font-size: 19px;
+            color: #dceaf5;
+            margin-bottom: 28px;
+        }
+
+        footer {
+            background: #0c2741;
+            color: white;
+            padding: 30px 6%;
+            text-align: center;
+        }
+
+        footer p {
+            color: #c3d2df;
+            font-size: 15px;
+        }
+
+        @media(max-width: 750px) {
+            .navbar {
+                padding: 17px 5%;
+            }
+
+            .logo {
+                font-size: 21px;
+            }
+
+            .nav-actions {
+                gap: 7px;
+            }
+
+            .btn {
+                padding: 11px 13px;
+                font-size: 14px;
+            }
+
+            .hero {
+                padding: 60px 6%;
+            }
+
+            .hero p {
+                font-size: 18px;
+            }
+
+            .help-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .help-card {
+                padding: 22px;
+                gap: 17px;
+                min-height: 130px;
+            }
+
+            .help-icon {
+                width: 65px;
+                height: 65px;
+                font-size: 34px;
+            }
+
+            .help-card h3 {
+                font-size: 19px;
+            }
+
+            .help-card p {
+                font-size: 15px;
+            }
+
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading p {
+                font-size: 17px;
+            }
+
+            .voice-section h2,
+            .about-content h2,
+            .final-section h2 {
+                font-size: 29px;
+            }
+        }
+
+        @media(max-width: 390px) {
+            .logo {
+                font-size: 18px;
+            }
+
+            .nav-actions .btn {
+                padding: 9px 10px;
+                font-size: 12px;
+            }
+
+            .help-card {
+                gap: 12px;
+                padding: 17px;
+            }
+
+            .help-icon {
+                width: 55px;
+                height: 55px;
+                font-size: 29px;
+            }
+        }
+    </style>
+</head>
+
+<body style="visibility: hidden;">
+
+    <nav class="navbar">
+
+        <a href="/" class="logo">
+            SchemeConnect <span>AI</span>
+        </a>
+
+        <div class="nav-actions">
+
+    <select id="languageSelect" aria-label="Choose language">
+        <option value="en">🌐 English</option>
+        <option value="ta">தமிழ் - Tamil</option>
+        <option value="hi">हिन्दी - Hindi</option>
+        <option value="te">తెలుగు - Telugu</option>
+        <option value="kn">ಕನ್ನಡ - Kannada</option>
+        <option value="ml">മലയാളം - Malayalam</option>
+    </select>
+
+    <a href="/login" class="btn btn-login">Login</a>
+    <a href="/register" class="btn btn-primary">Register</a>
+
+</div>
+
+    </nav>
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <div class="welcome-tag">
+                Welcome to SchemeConnect AI
+            </div>
+
+            <h1>
+                Government Help Made
+                <span>Easy for Everyone!</span>
+            </h1>
+
+            <p>
+                Do you want to start a business?
+                Do you need financial help?
+                We can help you discover government schemes,
+                understand the requirements and prepare to apply.
+                We will guide you step by step.
+            </p>
+
+            <a href="/register" class="btn hero-button">
+                Get Help Now →
+            </a>
+
+        </div>
+
+    </section>
+
+    <section class="help-section">
+
+        <div class="container">
+
+            <div class="section-heading">
+                <h2>What Do You Need Help With?</h2>
+                <p>Choose what you want. We will guide you.</p>
+            </div>
+
+            <div class="help-grid">
+
+                <a href="/register" class="help-card">
+                    <div class="help-icon">🏪</div>
+                    <div>
+                        <h3>I Want to Start a Business</h3>
+                        <p>Help me find support to start my business.</p>
+                    </div>
+                    <span class="arrow">›</span>
+                </a>
+
+                <a href="/register" class="help-card">
+                    <div class="help-icon">💰</div>
+                    <div>
+                        <h3>I Need Financial Help</h3>
+                        <p>Help me find loans and financial support.</p>
+                    </div>
+                    <span class="arrow">›</span>
+                </a>
+
+                <a href="/register" class="help-card">
+                    <div class="help-icon">📄</div>
+                    <div>
+                        <h3>I Want to Apply for a Scheme</h3>
+                        <p>Help me understand how to apply.</p>
+                    </div>
+                    <span class="arrow">›</span>
+                </a>
+
+                <a href="/register" class="help-card">
+                    <div class="help-icon">🤝</div>
+                    <div>
+                        <h3>I Need Guidance</h3>
+                        <p>Help me understand what to do next.</p>
+                    </div>
+                    <span class="arrow">›</span>
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="steps-section">
+
+        <div class="container">
+
+            <div class="section-heading">
+                <h2>How Can We Help You?</h2>
+                <p>Just follow three simple steps.</p>
+            </div>
+
+            <div class="steps-grid">
+
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Tell Us About Yourself</h3>
+                    <p>Answer a few simple questions about you and your business.</p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Find Suitable Schemes</h3>
+                    <p>Explore schemes that may match your situation.</p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Get Application Guidance</h3>
+                    <p>Understand documents and find the official application process.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="voice-section">
+
+        <div class="voice-icon">🎙️</div>
+
+        <h2>Everyone Deserves Help</h2>
+
+        <p>
+            You do not need to know complicated computer terms.
+            Our goal is to make scheme information easier to understand
+            through simple questions and clear guidance.
+        </p>
+
+    </section>
+
+    <section class="about-section">
+
+        <div class="about-content">
+
+            <h2>Why SchemeConnect AI?</h2>
+
+            <p>
+                Many people do not know about the government support
+                available for their businesses. Some people also find
+                application procedures difficult to understand.
+                SchemeConnect AI aims to make it easier to discover
+                schemes, check requirements, prepare documents and
+                find the correct official application channels.
+            </p>
+
+        </div>
+
+    </section>
+
+    <section class="final-section">
+
+        <h2>Let's Take the First Step Together!</h2>
+
+        <p>
+            Tell us what help you need. We will guide you.
+        </p>
+
+        <a href="/register" class="btn hero-button">
+            Get Started →
+        </a>
+
+    </section>
+
+    <footer>
+        <p>© 2026 SchemeConnect AI. All rights reserved.</p>
+        <p>Government scheme discovery and application guidance platform.</p>
+    </footer>
+
+
+
+
+<script>
+    const languageSelect = document.getElementById("languageSelect");
+
+    const textElements = document.querySelectorAll(`
+        .welcome-tag,
+        .hero h1,
+        .hero p,
+        .hero-button,
+        .section-heading h2,
+        .section-heading p,
+        .help-card h3,
+        .help-card p,
+        .steps-grid h3,
+        .steps-grid p,
+        .voice-section h2,
+        .voice-section p,
+        .about-content h2,
+        .about-content p,
+        .final-section h2,
+        .final-section p,
+        footer p,
+        .nav-actions .btn
+    `);
+
+    textElements.forEach(element => {
+        element.dataset.originalText = element.textContent.trim();
+    });
+
+    async function changeLanguage(language) {
+        try {
+            const saveResponse = await fetch("/set-language", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ language })
+            });
+
+            const saved = await saveResponse.json();
+
+            if (!saved.success) {
+                throw new Error("Unable to save language");
+            }
+
+            const originalTexts = Array.from(textElements).map(
+                element => element.dataset.originalText
+            );
+
+            if (language === "en") {
+                textElements.forEach((element, index) => {
+                    element.textContent = originalTexts[index];
+                });
+
+                return;
+            }
+
+            const translationResponse = await fetch("/translate-text", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ texts: originalTexts })
+            });
+
+            const result = await translationResponse.json();
+
+            if (!result.success) {
+                throw new Error("Translation failed");
+            }
+
+            textElements.forEach((element, index) => {
+                element.textContent =
+                    result.translations[index] || originalTexts[index];
+            });
+
+        } catch (error) {
+            console.error("Language error:", error);
+            alert("Unable to change language.");
+        }
+    }
+
+    languageSelect.addEventListener("change", function () {
+        changeLanguage(this.value);
+    });
+
+    window.addEventListener("DOMContentLoaded", async function () {
+        try {
+            const response = await fetch("/get-language");
+            const data = await response.json();
+
+            const savedLanguage = data.language || "en";
+            languageSelect.value = savedLanguage;
+
+            await changeLanguage(savedLanguage);
+
+        } catch (error) {
+            console.error("Language loading error:", error);
+        } finally {
+            document.body.style.visibility = "visible";
+        }
+    });
+</script>
+
+</body>
+</html>

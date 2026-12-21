@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | SchemeConnect AI</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5fb;
+    color: #18324b;
+}
+
+header {
+    background: #12365a;
+    color: white;
+    padding: 22px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h2 {
+    font-size: 25px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    background: #245783;
+    padding: 11px 20px;
+    border-radius: 7px;
+}
+
+.container {
+    max-width: 1500px;
+    margin: 45px auto;
+    padding: 0 30px;
+}
+
+.welcome {
+    margin-bottom: 30px;
+}
+
+.welcome h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.welcome p {
+    color: #64748b;
+    font-size: 16px;
+}
+
+.stats {
+    background: white;
+    padding: 28px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px #0000000b;
+    margin-bottom: 35px;
+    max-width: 350px;
+}
+
+.stats h3 {
+    color: #64748b;
+    font-size: 16px;
+}
+
+.stats h2 {
+    font-size: 35px;
+    margin-top: 12px;
+    color: #1764a0;
+}
+
+.section-title {
+    font-size: 23px;
+    margin-bottom: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    padding: 28px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px #0000000b;
+    border: 1px solid #e4eaf2;
+}
+
+.card .symbol {
+    font-size: 32px;
+    margin-bottom: 18px;
+}
+
+.card h3 {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.card p {
+    color: #64748b;
+    line-height: 1.6;
+    margin-bottom: 22px;
+}
+
+.card a {
+    display: inline-block;
+    background: #1764a0;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.card a:hover {
+    background: #104875;
+}
+
+footer {
+    text-align: center;
+    padding: 35px;
+    color: #64748b;
+}
+
+@media(max-width: 600px) {
+    header h2 {
+        font-size: 19px;
+    }
+
+    .container {
+        padding: 0 18px;
+    }
+
+    .welcome h1 {
+        font-size: 25px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>SchemeConnect AI | Admin</h2>
+    <a href="{{ url_for('dashboard') }}">User Dashboard</a>
+</header>
+
+<main class="container">
+
+    <section class="welcome">
+        <h1>Administrator Dashboard</h1>
+        <p>Manage government schemes, eligibility information and application status.</p>
+    </section>
+
+    <section class="stats">
+        <h3>Total Government Schemes</h3>
+        <h2>{{ scheme_count }}</h2>
+    </section>
+
+    <h2 class="section-title">Scheme Management</h2>
+
+    <section class="grid">
+
+        <div class="card">
+            <div class="symbol">➕</div>
+            <h3>Add New Scheme</h3>
+            <p>Add a government scheme with its benefits, eligibility and official information.</p>
+            <a href="{{ url_for('add_scheme') }}"> Add Scheme</a>
+        </div>
+
+        <div class="card">
+            <div class="symbol">📋</div>
+            <h3>View All Schemes</h3>
+            <p>View and manage all central and state government schemes.</p>
+            <a href="{{ url_for('admin_schemes') }}"> View Schemes</a>
+        </div>
+
+        <div class="card">
+            <div class="symbol">🔄</div>
+            <h3>Application Status</h3>
+            <p>Manage whether scheme applications are open, closed or unverified.</p>
+            <a href="#">Update Status</a>
+        </div>
+
+        <div class="card">
+            <div class="symbol">🎯</div>
+            <h3>Eligibility Criteria</h3>
+            <p>Configure eligibility conditions for accurate scheme matching.</p>
+            <a href="{{ url_for('manage_eligibility') }}">Manage Criteria</a>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    SchemeConnect AI | Administrator Portal
+</footer>
+
+</body>
+</html>
