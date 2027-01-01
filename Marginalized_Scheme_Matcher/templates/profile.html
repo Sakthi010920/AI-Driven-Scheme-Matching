@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-card wide-card">
+    <h2>Entrepreneur & Business Profile</h2>
+    <form method="POST">
+        <div class="grid-2">
+            <div>
+                <label>State</label>
+                <select name="state" required>
+                    <option value="Tamil Nadu" {% if profile and profile['state']=='Tamil Nadu' %}selected{% endif %}>Tamil Nadu</option>
+                    <option value="Other State" {% if profile and profile['state']=='Other State' %}selected{% endif %}>Other State</option>
+                </select>
+            </div>
+            <div>
+                <label>District</label>
+                <input type="text" name="district" value="{{ profile['district'] if profile else '' }}" placeholder="e.g., Cuddalore" required>
+            </div>
+            <div>
+                <label>Area Type</label>
+                <select name="area_type">
+                    <option value="Rural" {% if profile and profile['area_type']=='Rural' %}selected{% endif %}>Rural</option>
+                    <option value="Urban" {% if profile and profile['area_type']=='Urban' %}selected{% endif %}>Urban</option>
+                </select>
+            </div>
+            <div>
+                <label>Gender</label>
+                <select name="gender" required>
+                    <option value="" {% if not profile or not profile['gender'] %}selected{% endif %}>Select Gender</option>
+                    <option value="Female" {% if profile and profile['gender']=='Female' %}selected{% endif %}>Female</option>
+                    <option value="Male" {% if profile and profile['gender']=='Male' %}selected{% endif %}>Male</option>
+                    <option value="Transgender" {% if profile and profile['gender']=='Transgender' %}selected{% endif %}>Transgender</option>
+                </select>
+            </div>
+            <div>
+                <label>Social Category</label>
+                <select name="social_category">
+                    <option value="SC" {% if profile and profile['social_category']=='SC' %}selected{% endif %}>SC</option>
+                    <option value="ST" {% if profile and profile['social_category']=='ST' %}selected{% endif %}>ST</option>
+                    <option value="OBC" {% if profile and profile['social_category']=='OBC' %}selected{% endif %}>OBC / BC / MBC</option>
+                    <option value="Minority" {% if profile and profile['social_category']=='Minority' %}selected{% endif %}>Minority</option>
+                    <option value="General" {% if profile and profile['social_category']=='General' %}selected{% endif %}>General</option>
+                </select>
+            </div>
+            <div>
+                <label>Age</label>
+                <input type="number" name="age" min="18" max="75" value="{{ profile['age'] if profile else 25 }}" required>
+            </div>
+            <div>
+                <label>Education Level</label>
+                <select name="education">
+                    <option value="Below 8th" {% if profile and profile['education']=='Below 8th' %}selected{% endif %}>Below 8th Standard</option>
+                    <option value="8th Pass" {% if profile and profile['education']=='8th Pass' %}selected{% endif %}>8th Pass</option>
+                    <option value="10th / 12th" {% if profile and profile['education']=='10th / 12th' %}selected{% endif %}>10th / 12th Pass</option>
+                    <option value="Graduate" {% if profile and profile['education']=='Graduate' %}selected{% endif %}>Graduate / Diploma</option>
+                </select>
+            </div>
+            <div>
+                <label>Business / Work Sector</label>
+                {% set standard_sectors = [
+                    'Tailoring & Garments',
+                    'Traditional Artisan / Handicraft',
+                    'Street Vending / Pushcart',
+                    'Daily Wage / Construction Labour',
+                    'Self-Employed / Freelance Service',
+                    'Agriculture & Allied Farming (Dairy/Poultry)',
+                    'Food Processing / Bakery',
+                    'Small Retail / Grocery Shop',
+                    'Transport / Auto / Goods Vehicle',
+                    'Small Manufacturing / Coir'
+                ] %}
+                <select name="business_sector" id="business_sector" onchange="toggleCustomSector()">
+                    {% for sec in standard_sectors %}
+                        <option value="{{ sec }}" {% if profile and profile['business_sector']==sec %}selected{% endif %}>{{ sec }}</option>
+                    {% endfor %}
+                    <option value="Other" {% if profile and profile['business_sector'] and profile['business_sector'] not in standard_sectors %}selected{% endif %}>Other (Specify Below)</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="custom_sector_box" style="display: {% if profile and profile['business_sector'] and profile['business_sector'] not in standard_sectors %}block{% else %}none{% endif %}; margin-top: 0.5rem;">
+            <label>Specify Your Occupation / Business Sector</label>
+            <input type="text" name="custom_business_sector" id="custom_business_sector"
+                   value="{{ profile['business_sector'] if (profile and profile['business_sector'] and profile['business_sector'] not in standard_sectors) else '' }}"
+                   placeholder="e.g., Fishing, Brick Kiln Worker, Beauty Parlor, Welding, Carpentry">
+        </div>
+
+        <label>Type of Government Support Needed</label>
+        <select name="support_needed">
+            <option value="All Schemes" {% if profile and profile['support_needed']=='All Schemes' %}selected{% endif %}>All Schemes (Grants, Toolkits, Training, Subsidies & Loans)</option>
+            <option value="Toolkit & Skill Training" {% if profile and profile['support_needed']=='Toolkit & Skill Training' %}selected{% endif %}>Free Toolkits & Skill Training Stipends</option>
+            <option value="Grant / Seed Fund" {% if profile and profile['support_needed']=='Grant / Seed Fund' %}selected{% endif %}>Non-Repayable Grants & Seed Funding</option>
+            <option value="Capital Subsidy" {% if profile and profile['support_needed']=='Capital Subsidy' %}selected{% endif %}>Capital Subsidies (25% - 35% Discount)</option>
+            <option value="Market Linkage & Certification" {% if profile and profile['support_needed']=='Market Linkage & Certification' %}selected{% endif %}>Market Access & Government Buyer Onboarding</option>
+            <option value="Collateral-Free Loan" {% if profile and profile['support_needed']=='Collateral-Free Loan' %}selected{% endif %}>Collateral-Free Business Credit</option>
+        </select>
+
+        <label>Estimated Project / Funding Amount (in ₹ — enter 0 if seeking training/toolkit only)</label>
+        <input type="number" name="funding_required" min="0" step="5000" value="{{ profile['funding_required']|int if profile else 50000 }}">
+
+        <label>Describe Your Business or Skill Goal (Type or Speak in Tamil / English)</label>
+<div style="display:flex; gap:0.5rem; align-items:center;">
+    <input type="text" id="business_idea" name="business_idea" value="{{ profile['business_idea'] if profile else '' }}" placeholder="e.g., Need free tailoring toolkit and training" required style="flex:1;">
+    <button type="button" class="btn-outline" onclick="startVoiceGoal()" style="white-space:nowrap;">🎤 Speak</button>
+</div>
+
+
+<script>
+function toggleCustomSector() {
+    const select = document.getElementById("business_sector");
+    const box = document.getElementById("custom_sector_box");
+    const input = document.getElementById("custom_business_sector");
+    if (select.value === "Other") {
+        box.style.display = "block";
+        input.required = true;
+    } else {
+        box.style.display = "none";
+        input.required = false;
+    }
+}
+function startVoiceGoal() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        alert("Voice input is supported in Chrome and Edge browsers.");
+        return;
+    }
+    const recognition = new SpeechRecognition();
+    recognition.lang = (localStorage.getItem("lang") === "ta") ? "ta-IN" : "en-IN";
+    recognition.start();
+    recognition.onresult = function(e) {
+        document.getElementById("business_idea").value = e.results[0][0].transcript;
+    };
+}
+
+</script>
+{% endblock %}

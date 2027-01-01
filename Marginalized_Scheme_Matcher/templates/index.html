@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Full-Page GovTech Hero Section -->
+<section class="full-hero">
+    <div class="hero-content">
+        <span class="hero-pill" data-en="🇮🇳 Central & Tamil Nadu Government Scheme Intelligence"
+              data-ta="🇮🇳 மத்திய மற்றும் தமிழ்நாடு அரசுத் திட்ட வழிகாட்டி">
+            🇮🇳 Central & Tamil Nadu Government Scheme Intelligence
+        </span>
+
+        <h1 data-en="AI-Driven Scheme Matching for Marginalized Entrepreneurs"
+            data-ta="விளிம்புநிலை தொழில்முனைவோருக்கான AI அரசுத் திட்ட வழிகாட்டி">
+            AI-Driven Scheme Matching for Marginalized Entrepreneurs
+        </h1>
+
+        <p class="hero-lead"
+           data-en="Discover verified grants, free toolkits, skill training stipends, capital subsidies, and collateral-free credit tailored to your profile—with instant DPR generation and zero middlemen."
+           data-ta="உங்கள் தொழிலுக்கு ஏற்ற அரசு மானியங்கள், இலவச கருவிகள், பயிற்சி உதவித்தொகை மற்றும் பிணையமில்லா கடன்களை இடைத்தரகர்கள் இன்றி நொடிகளில் கண்டறியுங்கள்.">
+            Discover verified grants, free toolkits, skill training stipends, capital subsidies, and collateral-free credit tailored to your profile—with instant DPR generation and zero middlemen.
+        </p>
+
+        <div class="hero-actions">
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('dashboard') }}" class="btn-white btn-lg">Go to My Dashboard →</a>
+                <a href="{{ url_for('recommendations') }}" class="btn-light btn-lg">View Matched Schemes</a>
+            {% else %}
+                <a href="{{ url_for('register') }}" class="btn-white btn-lg">🚀 Find My Eligible Schemes</a>
+                <a href="{{ url_for('browse_schemes') }}" class="btn-light btn-lg">📚 Explore All Schemes</a>
+            {% endif %}
+        </div>
+
+        <!-- Key Impact Strip -->
+        <div class="hero-metrics">
+            <div class="metric-item">
+                <strong>5 Pillars</strong>
+                <span>Grants, Toolkits, Training, Subsidies & Credit</span>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-item">
+                <strong>Hybrid AI</strong>
+                <span>Statutory Rule Check + NLP Ranking</span>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-item">
+                <strong>Tamil & English</strong>
+                <span>Two-Way Voice & Printable Bank DPR</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<div class="section-header" style="margin-top: 3rem; text-align: center; justify-content: center;">
+    <div>
+        <h2 style="font-size: 1.7rem;">How Scheme Matcher Empowers You</h2>
+        <p>From eligibility discovery to bank-ready documentation in 3 simple steps</p>
+    </div>
+</div>
+
+<section class="features-grid">
+    <div class="card feature-highlight-card">
+        <div class="feature-icon-circle">🎯</div>
+        <h3>1. Hybrid AI Eligibility Engine</h3>
+        <p>Evaluates your state, district, social category (SC/ST/OBC/Minority), gender, and custom occupation against official Central & State rules with zero guesswork.</p>
+    </div>
+    <div class="card feature-highlight-card">
+        <div class="feature-icon-circle">📄</div>
+        <h3>2. One-Click Bank-Ready DPR</h3>
+        <p>Automatically calculates your 25%–35% government subsidy, owner margin, and net loan, generating a printable A4 Detailed Project Report free of cost.</p>
+    </div>
+    <div class="card feature-highlight-card">
+        <div class="feature-icon-circle">📦</div>
+        <h3>3. Guided Apply & Live Tracker</h3>
+        <p>Copy-paste your pre-filled profile directly into official `.gov.in` portals, locate your local DIC / e-Sevai office, and track your application stage visually.</p>
+    </div>
+</section>
+
+{% endblock %}

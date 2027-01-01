@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="hero-banner" style="margin-bottom: 2rem;">
+    <div>
+        <span class="pill-badge">🎯 Live Eligibility & Comparison Report</span>
+        <h2>{{ open_matches|length }} Open • {{ closed_matches|length }} Closed • {{ near_misses|length }} Near-Miss</h2>
+        <p>Filtered for <strong>{{ profile['business_sector'] }}</strong> in <strong>{{ profile['district'] }}, {{ profile['state'] }}</strong> ({{ profile['social_category'] }} • {{ profile['gender'] }})</p>
+    </div>
+    <div class="banner-actions">
+        <a href="{{ url_for('profile') }}" class="btn-white">✏️ Edit Profile</a>
+        <button type="button" class="btn-light" onclick="window.print()">🖨️ Print Report</button>
+    </div>
+</div>
+
+<!-- SIDE-BY-SIDE COMPARISON TABLE FOR TOP MATCHES -->
+{% if open_matches|length >= 2 %}
+<div class="card" style="margin-bottom: 2rem; overflow-x: auto;">
+    <h3 style="margin-bottom: 0.4rem;">⚖️ Quick Side-by-Side Comparison (Top Matched Schemes)</h3>
+    <p style="font-size: 0.88rem; color: var(--muted); margin-bottom: 1rem;">Compare your highest-scoring schemes at a glance before choosing where to apply.</p>
+    <table class="dpr-table">
+        <thead>
+            <tr>
+                <th>Scheme Name</th>
+                <th>Level</th>
+                <th>Support Type</th>
+                <th>Max Ceiling</th>
+                <th>AI Match</th>
+                <th>Quick Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in open_matches[:4] %}
+            <tr>
+                <td><strong>{{ item.scheme.scheme_name }}</strong></td>
+                <td>{{ item.scheme.gov_level }}</td>
+                <td>{{ item.scheme.scheme_type }}</td>
+                <td>{{ 'Non-Credit / Quota' if item.scheme.max_amount == 0 else '₹' + '{:,}'.format(item.scheme.max_amount|int) }}</td>
+                <td><strong style="color:#15803d;">{{ item.match_score }}%</strong></td>
+                <td><a href="{{ url_for('project_report', scheme_id=item.scheme.id) }}" class="link-arrow">View DPR →</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<!-- SECTION 1: CURRENTLY OPEN SCHEMES -->
+<div class="section-header" style="margin-bottom: 1rem;">
+    <div>
+        <h3>🟢 Currently Open Schemes (Apply Now)</h3>
+        <p>You meet 100% of statutory eligibility rules for these active schemes.</p>
+    </div>
+</div>
+
+{% if not open_matches %}
+    <div class="alert alert-error">No currently open schemes matched this specific filter. Check the Near-Miss Advisor below to see how to qualify!</div>
+{% else %}
+    <div class="scheme-list">
+        {% for item in open_matches %}
+        <div class="scheme-card detailed-scheme-card" style="border-left: 5px solid #16a34a;">
+            <div class="scheme-header">
+                <div>
+                    <span class="badge" style="background:#dcfce7; color:#15803d;">🟢 OPEN ({{ item.scheme.closing_date }})</span>
+                    <span class="badge">{{ item.scheme.gov_level }}</span>
+                    <span class="badge" style="background:#fef3c7; color:#92400e;">{{ item.scheme.scheme_type }}</span>
+                    <h3 style="margin-top:0.6rem; font-size:1.3rem;">{{ item.scheme.scheme_name }}</h3>
+                </div>
+                <div class="score-box">{{ item.match_score }}% Match</div>
+            </div>
+
+            <div class="detail-section">
+                <h4>📖 About This Scheme</h4>
+                <p class="scheme-desc">{{ item.scheme.description }}</p>
+            </div>
+
+            <div class="detail-grid-2">
+                <div class="info-panel eligibility-panel">
+                    <h4>👥 Who Can Apply</h4>
+                    <ul class="clean-list">
+                        <li><strong>States:</strong> {{ 'All India' if item.scheme.applicable_state == 'All' else item.scheme.applicable_state }}</li>
+                        <li><strong>Categories:</strong> {{ item.scheme.target_categories.replace(',', ', ') }}</li>
+                        <li><strong>Genders:</strong> {{ item.scheme.target_genders.replace(',', ', ') }}</li>
+                        <li><strong>Min Age:</strong> {{ item.scheme.min_age }} Years+</li>
+                    </ul>
+                </div>
+                <div class="info-panel benefit-panel">
+                    <h4>🎁 Key Benefits</h4>
+                    <p class="benefit-text">{{ item.scheme.benefit_details }}</p>
+                </div>
+            </div>
+
+            <div class="docs-box" style="margin-top: 1rem;">
+                <h4>📄 Required Documents</h4>
+                <div class="doc-tags">
+                    {% for doc in item.documents %}
+                        <span class="doc-tag">✓ {{ doc }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+                        <div class="scheme-actions">
+                <a href="{{ url_for('apply_guide', scheme_id=item.scheme.id) }}" class="btn-primary">📝 Prepare & Apply Now →</a>
+                <a href="{{ url_for('project_report', scheme_id=item.scheme.id) }}" class="btn-outline">📄 Generate Project Report (DPR)</a>
+                <form method="POST" action="{{ url_for('applications') }}" style="display:inline;">
+                    <input type="hidden" name="scheme_id" value="{{ item.scheme.id }}">
+                    <button type="submit" class="btn-outline">📌 Track Application</button>
+                </form>
+                <button type="button" class="btn-outline" onclick="speakScheme('{{ item.scheme.scheme_name }}', '{{ item.scheme.benefit_details }}')">🔊 Listen</button>
+            </div>
+
+
+        </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<!-- SECTION 2: NEAR-MISS ELIGIBILITY ADVISOR (GAP ANALYSIS) -->
+{% if near_misses %}
+<div class="section-header" style="margin-top: 3rem; margin-bottom: 1rem;">
+    <div>
+        <h3>💡 Near-Miss Eligibility Advisor (How to Qualify for More Schemes)</h3>
+        <p>You met almost every requirement for these schemes—only <strong>1 condition</strong> prevented a match.</p>
+    </div>
+</div>
+
+<div class="scheme-list">
+    {% for nm in near_misses %}
+    <div class="scheme-card" style="border-left: 5px solid #f59e0b; background: #fffbeb;">
+        <div class="scheme-header">
+            <div>
+                <span class="badge" style="background:#fef3c7; color:#b45309;">⚠️ Missed by 1 Rule</span>
+                <span class="badge">{{ nm.scheme.gov_level }}</span>
+                <h4 style="margin-top:0.4rem; font-size:1.15rem;">{{ nm.scheme.scheme_name }}</h4>
+            </div>
+            <a href="{{ url_for('profile') }}" class="btn-outline" style="font-size:0.85rem;">Adjust Profile →</a>
+        </div>
+        <p style="margin-top:0.6rem; color:#92400e; font-size:0.92rem;"><strong>🔍 Why It Didn't Match:</strong> {{ nm.gap_reason }}</p>
+        <p style="margin-top:0.3rem; color:#475569; font-size:0.88rem;"><strong>Benefit if Eligible:</strong> {{ nm.scheme.benefit_details }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- SECTION 3: CLOSED SCHEMES -->
+{% if closed_matches %}
+<div class="section-header" style="margin-top: 3rem; margin-bottom: 1rem;">
+    <div>
+        <h3>🔴 Closed / Upcoming Cycle Schemes (Prepare Documents Early)</h3>
+        <p>These schemes match your profile, but applications are currently closed. Keep these documents ready for the next opening.</p>
+    </div>
+</div>
+
+<div class="scheme-list">
+    {% for item in closed_matches %}
+    <div class="scheme-card detailed-scheme-card" style="border-left: 5px solid #dc2626; opacity: 0.92;">
+        <div class="scheme-header">
+            <div>
+                <span class="badge" style="background:#fee2e2; color:#991b1b;">🔴 CLOSED</span>
+                <span class="badge">{{ item.scheme.gov_level }}</span>
+                <h3 style="margin-top:0.6rem; font-size:1.25rem;">{{ item.scheme.scheme_name }}</h3>
+            </div>
+            <div class="score-box" style="background:#f1f5f9; color:#475569;">{{ item.match_score }}% Match</div>
+        </div>
+        <p class="scheme-desc" style="margin-top:0.6rem;">{{ item.scheme.description }}</p>
+        <div class="docs-box" style="margin-top: 1rem;">
+            <h4>📄 Documents to Keep Ready:</h4>
+            <div class="doc-tags">
+                {% for doc in item.documents %}
+                    <span class="doc-tag">✓ {{ doc }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<script>
+function speakScheme(name, benefit) {
+    if (!('speechSynthesis' in window)) {
+        alert("Voice readout is supported in Chrome and Edge browsers.");
+        return;
+    }
+    window.speechSynthesis.cancel();
+    const speech = new SpeechSynthesisUtterance(name + ". Benefits include: " + benefit);
+    speech.lang = "en-IN";
+    window.speechSynthesis.speak(speech);
+}
+</script>
+{% endblock %}

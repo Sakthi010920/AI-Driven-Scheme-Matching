@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-card wide-card">
+    <h2>➕ Add Official Government Scheme</h2>
+    <p style="color:var(--muted); margin-bottom:1rem;">Enter verified details from official Central or State government portals.</p>
+
+    <form method="POST">
+        <div class="grid-2">
+            <div>
+                <label>Scheme Code (Unique)</label>
+                <input type="text" name="scheme_code" placeholder="e.g., NEEDS_TN" required>
+            </div>
+            <div>
+                <label>Official Scheme Name</label>
+                <input type="text" name="scheme_name" placeholder="e.g., New Entrepreneur-cum-Enterprise Development Scheme" required>
+            </div>
+            <div>
+                <label>Scheme Support Category</label>
+                <select name="scheme_type">
+                    <option value="Grant / Seed Fund">Grant / Seed Fund</option>
+                    <option value="Toolkit & Skill Training">Toolkit & Skill Training</option>
+                    <option value="Capital Subsidy">Capital Subsidy</option>
+                    <option value="Market Linkage & Certification">Market Linkage & Certification</option>
+                    <option value="Collateral-Free Loan">Collateral-Free Loan</option>
+                </select>
+            </div>
+            <div>
+                <label>Government Level</label>
+                <select name="gov_level">
+                    <option value="Central">Central</option>
+                    <option value="State (Tamil Nadu)">State (Tamil Nadu)</option>
+                </select>
+            </div>
+            <div>
+                <label>Applicable State</label>
+                <select name="applicable_state">
+                    <option value="All">All India</option>
+                    <option value="Tamil Nadu">Tamil Nadu Only</option>
+                </select>
+            </div>
+            <div>
+                <label>Maximum Funding / Grant Limit (₹ — 0 if non-financial)</label>
+                <input type="number" name="max_amount" value="500000" min="0">
+            </div>
+            <div>
+                <label>Minimum Applicant Age</label>
+                <input type="number" name="min_age" value="18" min="18" max="65" required>
+            </div>
+            <div>
+                <label>Current Application Status</label>
+                <select name="application_status">
+                    <option value="Open" selected>🟢 Open (Accepting Applications)</option>
+                    <option value="Closed">🔴 Closed (Upcoming / Ended)</option>
+                </select>
+            </div>
+        </div>
+
+        <label>Application Closing Date (Leave as "Ongoing" or enter YYYY-MM-DD)</label>
+        <input type="text" name="closing_date" value="Ongoing" placeholder="e.g., Ongoing or 2027-03-31" required>
+
+        <label>Target Social Categories (Hold Ctrl to select multiple)</label>
+        <select name="target_categories" multiple style="height: 110px;">
+            <option value="SC" selected>SC</option>
+            <option value="ST" selected>ST</option>
+            <option value="OBC" selected>OBC</option>
+            <option value="Minority" selected>Minority</option>
+            <option value="General" selected>General</option>
+        </select>
+
+        <label>Target Genders (Hold Ctrl to select multiple)</label>
+        <select name="target_genders" multiple style="height: 85px;">
+            <option value="Female" selected>Female</option>
+            <option value="Male" selected>Male</option>
+            <option value="Transgender" selected>Transgender</option>
+        </select>
+
+        <label>Official Key Benefits (Subsidy %, Toolkit Grant, Training Stipend)</label>
+        <input type="text" name="benefit_details" placeholder="e.g., 25% capital subsidy up to Rs. 75 Lakh + 3% interest subvention" required>
+
+        <label>Official Scheme Description & Eligibility Rules</label>
+        <input type="text" name="description" placeholder="Target beneficiaries, education rules, and sector coverage" required>
+
+        <label>Required Documents (Comma separated)</label>
+        <input type="text" name="required_documents" value="Aadhaar Card, PAN Card, Community Certificate, Educational Certificate, Detailed Project Report (DPR)" required>
+
+        <label>Official Government Portal URL</label>
+        <input type="url" name="official_url" placeholder="https://tn.gov.in" required>
+
+        <button type="submit" class="btn-primary full-width">Save Official Scheme</button>
+    </form>
+</div>
+{% endblock %}

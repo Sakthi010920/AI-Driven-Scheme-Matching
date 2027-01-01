@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-split-card">
+        <!-- Left Branded Info Panel (No Credentials Exposed) -->
+        <div class="auth-side-panel" style="background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%);">
+            <span class="pill-badge">🔐 Role-Based Secure Access</span>
+            <h2>Welcome Back to AI Scheme Matcher</h2>
+            <p>Access your personalized scheme recommendations, printable DPR dossiers, and live application progress tracker.</p>
+
+            <ul class="auth-highlights">
+                <li>✓ Encrypted Password Authentication</li>
+                <li>✓ Instant AI Scheme & Subsidy Matching</li>
+                <li>✓ Direct Links to Official .gov.in Portals</li>
+                <li>✓ Authorized Role-Based Access Control</li>
+            </ul>
+        </div>
+
+        <!-- Right Form Panel -->
+        <div class="auth-form-panel">
+            <h2>Sign In</h2>
+            <p class="auth-subtitle">Enter your registered email and password</p>
+
+            <form method="POST">
+                <label>Email Address</label>
+                <input type="email" name="email" placeholder="Enter your email" required>
+
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Enter your password" required>
+
+                <button type="submit" class="btn-primary full-width btn-lg">Sign In →</button>
+            </form>
+
+            <p class="auth-switch">
+                New entrepreneur? <a href="{{ url_for('register') }}">Create a free account</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

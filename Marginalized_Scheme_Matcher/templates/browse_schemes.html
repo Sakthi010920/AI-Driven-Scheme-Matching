@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="hero-banner" style="margin-bottom: 1.5rem;">
+    <div>
+        <span class="pill-badge">📚 Official Scheme Directory</span>
+        <h2>Explore All Government Schemes ({{ schemes|length }})</h2>
+        <p>Search verified Central and Tamil Nadu schemes across Toolkits, Training, Seed Grants, Subsidies, and Credit.</p>
+    </div>
+    <div class="banner-actions">
+        {% if session.get('user_id') %}
+            <a href="{{ url_for('recommendations') }}" class="btn-white">🎯 Check My Eligibility</a>
+        {% else %}
+            <a href="{{ url_for('register') }}" class="btn-white">Check My Eligibility →</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Instant Live Search & Filter Bar -->
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="grid-2">
+        <div>
+            <label style="margin-top:0;">🔍 Search by Keyword (e.g., Tailoring, SC, Women, Artisan, MUDRA)</label>
+            <input type="text" id="schemeSearch" onkeyup="filterDirectory()" placeholder="Type any keyword to filter schemes instantly...">
+        </div>
+        <div>
+            <label style="margin-top:0;">📂 Filter by Support Type</label>
+            <select id="typeFilter" onchange="filterDirectory()">
+                <option value="ALL">All Support Categories</option>
+                <option value="Toolkit & Skill Training">Toolkit & Skill Training</option>
+                <option value="Grant / Seed Fund">Grant / Seed Fund</option>
+                <option value="Capital Subsidy">Capital Subsidy</option>
+                <option value="Market Linkage & Certification">Market Linkage & Certification</option>
+                <option value="Collateral-Free Loan">Collateral-Free Loan</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- Schemes List -->
+<div class="scheme-list" id="directoryList">
+    {% for s in schemes %}
+    <div class="scheme-card detailed-scheme-card directory-item" data-type="{{ s.scheme_type }}">
+        <div class="scheme-header">
+            <div>
+                <span class="badge" style="background:{{ '#dcfce7' if s.application_status=='Open' else '#fee2e2' }}; color:{{ '#15803d' if s.application_status=='Open' else '#991b1b' }};">
+                    {{ '🟢 OPEN' if s.application_status=='Open' else '🔴 CLOSED' }}
+                </span>
+                <span class="badge">{{ s.gov_level }}</span>
+                <span class="badge" style="background:#fef3c7; color:#92400e;">{{ s.scheme_type }}</span>
+                <h3 style="margin-top:0.5rem;">{{ s.scheme_name }}</h3>
+            </div>
+            <a href="{{ s.official_url }}" target="_blank" class="btn-outline">Official Portal ↗</a>
+        </div>
+        <p style="margin-top:0.6rem; color:var(--muted); font-size:0.92rem;">{{ s.description }}</p>
+        <p style="margin-top:0.5rem; font-size:0.9rem;"><strong>🎁 Benefits:</strong> {{ s.benefit_details }}</p>
+        <p style="margin-top:0.4rem; font-size:0.85rem; color:#334155;">
+            <strong>Who Can Apply:</strong> {{ s.applicable_state }} | Categories: {{ s.target_categories }} | Genders: {{ s.target_genders }} | Age: {{ s.min_age }}+
+        </p>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+function filterDirectory() {
+    const query = document.getElementById("schemeSearch").value.toLowerCase();
+    const typeVal = document.getElementById("typeFilter").value;
+    document.querySelectorAll(".directory-item").forEach(card => {
+        const text = card.textContent.toLowerCase();
+        const cardType = card.getAttribute("data-type");
+        const matchesText = text.includes(query);
+        const matchesType = (typeVal === "ALL" || cardType === typeVal);
+        card.style.display = (matchesText && matchesType) ? "block" : "none";
+    });
+}
+</script>
+{% endblock %}

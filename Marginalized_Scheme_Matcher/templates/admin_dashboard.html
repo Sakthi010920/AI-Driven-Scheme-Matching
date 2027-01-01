@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Admin Hero Banner -->
+<div class="hero-banner" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);">
+    <div>
+        <span class="pill-badge">🛡️ System Administration</span>
+        <h2>Government Schemes Control Panel</h2>
+        <p>Manage official Central and Tamil Nadu schemes, verify application statuses (Open / Closed), and add new programs.</p>
+    </div>
+    <div class="banner-actions">
+        <a href="{{ url_for('admin_add_scheme') }}" class="btn-white">➕ Add New Official Scheme</a>
+    </div>
+</div>
+
+<!-- Live Admin Stats -->
+{% set open_count = schemes | selectattr('application_status', 'equalto', 'Open') | list | length %}
+{% set closed_count = schemes | length - open_count %}
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#dbeafe; color:#1d4ed8;">📚</div>
+        <div>
+            <span class="stat-label">Total Verified Schemes</span>
+            <h3 class="stat-value">{{ schemes|length }} Programs</h3>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#dcfce7; color:#15803d;">🟢</div>
+        <div>
+            <span class="stat-label">Currently Open</span>
+            <h3 class="stat-value">{{ open_count }} Active</h3>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#fee2e2; color:#b91c1c;">🔴</div>
+        <div>
+            <span class="stat-label">Closed / Paused</span>
+            <h3 class="stat-value">{{ closed_count }} Closed</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Schemes Management List -->
+<div class="section-header" style="margin-bottom: 1rem;">
+    <div>
+        <h3>📋 All Registered Government Schemes</h3>
+        <p>Click the status button on any card to immediately switch between <strong>Open</strong> and <strong>Closed</strong> for entrepreneurs.</p>
+    </div>
+</div>
+
+<div class="scheme-list">
+    {% for s in schemes %}
+    <div class="scheme-card detailed-scheme-card" style="border-left: 5px solid {{ '#16a34a' if s.application_status == 'Open' else '#dc2626' }};">
+        <div class="scheme-header">
+            <div>
+                {% if s.application_status == 'Open' %}
+                    <span class="badge" style="background:#dcfce7; color:#15803d;">🟢 OPEN ({{ s.closing_date or 'Ongoing' }})</span>
+                {% else %}
+                    <span class="badge" style="background:#fee2e2; color:#991b1b;">🔴 CLOSED</span>
+                {% endif %}
+                <span class="badge">{{ s.gov_level }}</span>
+                <span class="badge" style="background:#fef3c7; color:#92400e;">{{ s.scheme_type }}</span>
+                <span class="badge" style="background:#f1f5f9; color:#334155;">{{ s.scheme_code }}</span>
+                <h3 style="margin-top:0.6rem;">{{ s.scheme_name }}</h3>
+            </div>
+
+            <form method="POST" action="{{ url_for('admin_toggle', scheme_id=s.id) }}">
+                {% if s.application_status == 'Open' %}
+                    <button type="submit" class="btn-danger">Mark as Closed</button>
+                {% else %}
+                    <button type="submit" class="btn-primary" style="background:#15803d;">Reopen Scheme</button>
+                {% endif %}
+            </form>
+        </div>
+
+        <p style="margin-top:0.7rem; color:var(--muted); font-size:0.92rem;">{{ s.description }}</p>
+
+        <div class="detail-grid-2" style="margin-top:0.8rem;">
+            <div class="info-panel eligibility-panel" style="padding:0.8rem;">
+                <strong>👥 Eligibility Scope:</strong>
+                <p style="font-size:0.88rem; color:var(--muted); margin-top:0.2rem;">
+                    State: <strong>{{ s.applicable_state }}</strong> | Categories: <strong>{{ s.target_categories }}</strong> | Genders: <strong>{{ s.target_genders }}</strong> | Min Age: <strong>{{ s.min_age }}+</strong>
+                </p>
+            </div>
+            <div class="info-panel benefit-panel" style="padding:0.8rem;">
+                <strong>🎁 Key Benefits:</strong>
+                <p style="font-size:0.88rem; color:#14532d; margin-top:0.2rem;">{{ s.benefit_details }}</p>
+            </div>
+        </div>
+
+        <div class="scheme-actions" style="margin-top:0.9rem;">
+            <a href="{{ s.official_url }}" target="_blank" class="btn-outline">Verify Official Portal ↗</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

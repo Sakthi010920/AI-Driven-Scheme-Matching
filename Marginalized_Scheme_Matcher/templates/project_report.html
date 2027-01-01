@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Top Action Bar (Hidden when printing/saving as PDF) -->
+<div class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+    <a href="{{ url_for('recommendations') }}" class="btn-outline">← Back to Matched Schemes</a>
+    <div style="display:flex; gap:0.8rem;">
+        <button type="button" class="btn-primary" onclick="window.print()">🖨️ Save as PDF / Print Report</button>
+        <a href="{{ scheme.official_url }}" target="_blank" class="btn-outline">Open Official Portal ↗</a>
+    </div>
+</div>
+
+<!-- Formal Printable A4-Style Project Report Document -->
+<div class="dpr-document">
+    <div class="dpr-header">
+        <div>
+            <span class="dpr-tag">APPLICATION READINESS DOSSIER</span>
+            <h1>MICRO-ENTERPRISE DETAILED PROJECT REPORT (DPR)</h1>
+            <p>Prepared for Submission under <strong>{{ scheme.scheme_name }} ({{ scheme.scheme_code }})</strong></p>
+        </div>
+        <div class="dpr-meta">
+            <p><strong>Generated Date:</strong> {{ report.date }}</p>
+            <p><strong>Scheme Level:</strong> {{ scheme.gov_level }}</p>
+            <p><strong>Portal Status:</strong> {{ scheme.application_status }}</p>
+        </div>
+    </div>
+
+    <!-- Section 1: Applicant & Enterprise Profile -->
+    <div class="dpr-section">
+        <h3>1. Entrepreneur & Enterprise Details</h3>
+        <table class="dpr-table">
+            <tr>
+                <th>Applicant Name</th>
+                <td>{{ session.get('user_name') }}</td>
+                <th>Social Category & Gender</th>
+                <td>{{ profile['social_category'] }} ({{ profile['gender'] }})</td>
+            </tr>
+            <tr>
+                <th>Location & Area</th>
+                <td>{{ profile['district'] }}, {{ profile['state'] }} ({{ profile['area_type'] }})</td>
+                <th>Age & Education</th>
+                <td>{{ profile['age'] }} Years | {{ profile['education'] }}</td>
+            </tr>
+            <tr>
+                <th>Business / Work Sector</th>
+                <td>{{ profile['business_sector'] }}</td>
+                <th>Support Category</th>
+                <td>{{ scheme.scheme_type }}</td>
+            </tr>
+            <tr>
+                <th>Proposed Activity / Goal</th>
+                <td colspan="3">{{ profile['business_idea'] }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Section 2: Smart Financial & Subsidy Breakdown -->
+    <div class="dpr-section">
+        <h3>2. Estimated Project Cost & Government Subsidy Breakdown</h3>
+        {% if report.project_cost > 0 %}
+        <div class="finance-boxes">
+            <div class="fin-box">
+                <span>Total Project Cost</span>
+                <h4>₹{{ "{:,}".format(report.project_cost) }}</h4>
+            </div>
+            <div class="fin-box" style="background:#f0fdf4; border-color:#86efac;">
+                <span>Est. Govt Subsidy ({{ report.subsidy_percent }}%)</span>
+                <h4 style="color:#15803d;">₹{{ "{:,}".format(report.estimated_subsidy) }}</h4>
+            </div>
+            <div class="fin-box">
+                <span>Beneficiary Margin (5%)</span>
+                <h4>₹{{ "{:,}".format(report.owner_contribution) }}</h4>
+            </div>
+            <div class="fin-box" style="background:#eff6ff; border-color:#93c5fd;">
+                <span>Net Bank Credit / Grant</span>
+                <h4 style="color:#1d4ed8;">₹{{ "{:,}".format(report.net_loan) }}</h4>
+            </div>
+        </div>
+        {% else %}
+        <p style="background:#f8fafc; padding:1rem; border-radius:8px; border:1px solid #cbd5e1;">
+            <strong>Non-Credit / Direct Grant Scheme:</strong> This scheme provides direct toolkit, training stipend, or public procurement benefits without requiring a bank loan.
+        </p>
+        {% endif %}
+    </div>
+
+    <!-- Section 3: Official Scheme Benefits & Statutory Notes -->
+    <div class="dpr-section">
+        <h3>3. Applicable Government Scheme Benefits</h3>
+        <p class="dpr-box-text">{{ scheme.benefit_details }}</p>
+    </div>
+
+    <!-- Section 4: Verification Checklist -->
+    <div class="dpr-section">
+        <h3>4. Pre-Submission Document Verification Checklist</h3>
+        <p style="font-size:0.88rem; color:#475569; margin-bottom:0.6rem;">Ensure original and self-attested copies of the following documents are attached before submitting on <strong>{{ scheme.official_url }}</strong> or at your nearest District Industries Centre (DIC) / e-Sevai Maiyam:</p>
+        <div class="checklist-grid">
+            {% for doc in report.documents %}
+            <div class="check-item">☐ {{ doc }}</div>
+            {% endfor %}
+        </div>
+    </div>
+    <!-- Official Accuracy Disclaimer -->
+    <div style="background:#fffbeb; border:1px solid #fde68a; padding:0.85rem 1rem; border-radius:8px; font-size:0.83rem; color:#92400e; margin-top:1.5rem;">
+        <strong>⚠️ Statutory Disclaimer:</strong> This document is an AI-assisted preliminary Detailed Project Report (DPR) summary generated free of cost to help the applicant prepare for official submission. Final loan/grant sanction and subsidy disbursement are subject to verification and approval by the respective Bank, District Industries Centre (DIC), or Government Department.
+    </div>
+
+    <div class="dpr-footer">
+        <div>
+            <p><strong>Applicant Signature</strong></p>
+            <p style="margin-top:1.5rem; color:#64748b;">___________________________</p>
+        </div>
+        <div style="text-align:right;">
+            <p style="font-size:0.8rem; color:#64748b;">Generated by AI-Driven Scheme Matching Platform</p>
+            <p style="font-size:0.8rem; color:#64748b;">Official Portal: {{ scheme.official_url }}</p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

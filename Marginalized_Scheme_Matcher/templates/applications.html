@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="hero-banner" style="margin-bottom: 2rem;">
+    <div>
+        <span class="pill-badge">📦 Personal Application Tracker</span>
+        <h2>My Scheme Applications Progress</h2>
+        <p>Track your official government portal milestones based on the SMS and status updates you receive from the department or bank.</p>
+    </div>
+    <div class="banner-actions">
+        <a href="{{ url_for('recommendations') }}" class="btn-white">+ Track Another Scheme</a>
+    </div>
+</div>
+
+{% if dic_info %}
+<div class="card" style="border-left: 5px solid #2563eb; margin-bottom: 2rem; background: #eff6ff;">
+    <span class="badge">📍 Nearest Government Help Center ({{ profile['district'] }})</span>
+    <h3 style="margin-top:0.5rem; color:#1e3a8a;">{{ dic_info.office }}</h3>
+    <p style="margin-top:0.3rem; font-size:0.95rem;"><strong>Address:</strong> {{ dic_info.address }}</p>
+    <p style="font-size:0.92rem; color:#334155;"><strong>Helpline:</strong> {{ dic_info.helpline }}</p>
+</div>
+{% endif %}
+
+{% if not applications %}
+<div class="callout-box">
+    <div>
+        <h3>No Applications Tracked Yet</h3>
+        <p>Go to <strong>Matched Schemes</strong> and click <strong>"📌 Track Application"</strong> on any scheme you plan to apply for.</p>
+    </div>
+    <a href="{{ url_for('recommendations') }}" class="btn-primary">Browse Matched Schemes →</a>
+</div>
+{% else %}
+<div class="scheme-list">
+    {% for app in applications %}
+
+    {% set step_num = 1 %}
+    {% if app.status == 'Applied on Portal' %}{% set step_num = 2 %}{% endif %}
+    {% if app.status == 'DIC / Bank Verification' %}{% set step_num = 3 %}{% endif %}
+    {% if app.status == 'Approved & Disbursed' %}{% set step_num = 4 %}{% endif %}
+
+    <div class="scheme-card detailed-scheme-card">
+        <div class="scheme-header">
+            <div>
+                <span class="badge">{{ app.gov_level }}</span>
+                <span class="badge" style="background:#fef3c7; color:#92400e;">{{ app.scheme_type }}</span>
+                {% if app.reference_no %}
+                    <span class="badge" style="background:#e0e7ff; color:#1e3a8a;">Portal Ref ID: {{ app.reference_no }}</span>
+                {% endif %}
+                <h3 style="margin-top:0.6rem; font-size:1.3rem;">{{ app.scheme_name }}</h3>
+                <p style="font-size:0.82rem; color:#64748b;">Last Updated: {{ app.updated_at }}</p>
+            </div>
+            <form method="POST" action="{{ url_for('remove_application', app_id=app.id) }}">
+                <button type="submit" class="btn-danger" style="padding:0.4rem 0.8rem; font-size:0.85rem;">✕ Remove</button>
+            </form>
+        </div>
+
+        <!-- FLIPKART-STYLE HORIZONTAL STEPPER -->
+        <div class="stepper-wrapper">
+            <div class="stepper-item {{ 'completed' if step_num >= 1 else '' }}">
+                <div class="step-counter">✓</div>
+                <div class="step-name">Documents Ready</div>
+                <div class="step-sub">DPR & KYC Prepared</div>
+            </div>
+            <div class="stepper-item {{ 'completed' if step_num >= 2 else '' }}">
+                <div class="step-counter">{{ '✓' if step_num >= 2 else '2' }}</div>
+                <div class="step-name">Applied on Portal</div>
+                <div class="step-sub">{{ app.reference_no if app.reference_no else 'Pending Filing' }}</div>
+            </div>
+            <div class="stepper-item {{ 'completed' if step_num >= 3 else '' }}">
+                <div class="step-counter">{{ '✓' if step_num >= 3 else '3' }}</div>
+                <div class="step-name">Under Bank / DIC Verification</div>
+                <div class="step-sub">Govt Dept Inspection</div>
+            </div>
+            <div class="stepper-item {{ 'completed' if step_num >= 4 else '' }}">
+                <div class="step-counter">{{ '✓' if step_num >= 4 else '4' }}</div>
+                <div class="step-name">Approved & Disbursed</div>
+                <div class="step-sub">Subsidy / Benefit Issued</div>
+            </div>
+        </div>
+
+        <!-- Entrepreneur Progress Update Form -->
+        <form method="POST" action="{{ url_for('applications') }}" class="tracker-update-box">
+            <input type="hidden" name="scheme_id" value="{{ app.scheme_id }}">
+            <div class="grid-2">
+                <div>
+                    <label style="margin-top:0;">Current Stage (As per Govt Portal / SMS)</label>
+                    <select name="status">
+                        <option value="Documents Ready" {% if app.status=='Documents Ready' %}selected{% endif %}>Step 1: Documents Ready (Completed)</option>
+                        <option value="Applied on Portal" {% if app.status=='Applied on Portal' %}selected{% endif %}>Step 2: Applied on Official Portal</option>
+                        <option value="DIC / Bank Verification" {% if app.status=='DIC / Bank Verification' %}selected{% endif %}>Step 3: Under Bank / DIC Verification</option>
+                        <option value="Approved & Disbursed" {% if app.status=='Approved & Disbursed' %}selected{% endif %}>Step 4: Approved & Disbursed</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="margin-top:0;">Official Portal Reference / Ack. Number</label>
+                    <input type="text" name="reference_no" value="{{ app.reference_no }}" placeholder="e.g., TNMSME20278841">
+                </div>
+            </div>
+            <label>My Notes / Official SMS Update</label>
+            <input type="text" name="notes" value="{{ app.notes }}" placeholder="e.g., Received SMS for DIC interview on Friday">
+
+            <div style="margin-top:1rem; display:flex; gap:0.8rem; flex-wrap:wrap;">
+                <button type="submit" class="btn-primary">💾 Save Progress</button>
+                <a href="{{ url_for('project_report', scheme_id=app.scheme_id) }}" class="btn-outline">📄 View DPR Report</a>
+                <a href="{{ app.official_url }}" target="_blank" class="btn-outline">Check Official Portal Status ↗</a>
+            </div>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}

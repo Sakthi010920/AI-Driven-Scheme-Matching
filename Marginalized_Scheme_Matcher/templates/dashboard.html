@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- 1. Welcome Banner with Audio Assistance -->
+<div class="hero-banner">
+    <div>
+        <span class="pill-badge">🤝 Entrepreneur Portal</span>
+        <h2 data-en="Good Morning, {{ session.get('user_name') }}! 👋"
+            data-ta="வணக்கம், {{ session.get('user_name') }}! 👋">
+            Vanakkam, {{ session.get('user_name') }}! 👋
+        </h2>
+        <p data-en="Your personalized AI assistant for government grants, toolkits, training, subsidies, and business support."
+           data-ta="அரசு மானியங்கள், இலவச கருவிகள், பயிற்சி மற்றும் தொழில் கடன்களுக்கான உங்கள் தனிப்பட்ட AI வழிகாட்டி.">
+            Your personalized AI assistant for government grants, toolkits, training, subsidies, and business support.
+        </p>
+    </div>
+    <div class="banner-actions">
+        <button type="button" class="btn-light" onclick="speakDashboardSummary()">🔊 Listen Summary</button>
+        <a href="{{ url_for('profile') }}" class="btn-white">✏️ Edit Business Profile</a>
+    </div>
+</div>
+
+<!-- 2. Live Impact & Readiness Stats -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#dbeafe; color:#1d4ed8;">📊</div>
+        <div>
+            <span class="stat-label">Profile Readiness</span>
+            <h3 class="stat-value">{{ '100% Complete' if profile else '0% (Action Needed)' }}</h3>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#dcfce7; color:#15803d;">🎯</div>
+        <div>
+            <span class="stat-label">Eligible Schemes Found</span>
+            <h3 class="stat-value">{{ matches|length }} / {{ total_schemes }} Active</h3>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#fef3c7; color:#b45309;">🏛️</div>
+        <div>
+            <span class="stat-label">Target Location & Category</span>
+            <h3 class="stat-value">
+                {% if profile %}
+                    {{ profile['district'] }} ({{ profile['social_category'] }})
+                {% else %}
+                    Not Set Yet
+                {% endif %}
+            </h3>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Main Action Section -->
+{% if not profile %}
+<div class="callout-box">
+    <div>
+        <h3>🚀 Start Your Scheme Discovery in 60 Seconds</h3>
+        <p>Complete your basic entrepreneur profile (district, category, business sector, and support goal) so our AI engine can match you with eligible Central & Tamil Nadu schemes.</p>
+    </div>
+    <a href="{{ url_for('profile') }}" class="btn-primary btn-lg">Complete My Profile →</a>
+</div>
+{% else %}
+
+<!-- Top Matched Schemes Preview -->
+<div class="section-header">
+    <div>
+        <h3>⭐ Your Top AI-Matched Schemes</h3>
+        <p>Showing your highest-scoring schemes for <strong>{{ profile['business_sector'] }}</strong> ({{ profile['support_needed'] }})</p>
+    </div>
+    <a href="{{ url_for('recommendations') }}" class="btn-primary">View All {{ matches|length }} Matches →</a>
+</div>
+
+{% if matches %}
+<div class="features-grid">
+    {% for item in matches[:3] %}
+    <div class="card scheme-preview-card">
+        <div class="preview-top">
+            <span class="badge">{{ item.scheme.scheme_type }}</span>
+            <span class="score-pill">{{ item.match_score }}% Match</span>
+        </div>
+        <h4>{{ item.scheme.scheme_name }}</h4>
+        <p class="preview-benefit">{{ item.scheme.benefit_details }}</p>
+        <div class="preview-footer">
+            <span class="gov-tag">🏛️ {{ item.scheme.gov_level }}</span>
+            <a href="{{ item.scheme.official_url }}" target="_blank" class="link-arrow">Official Portal ↗</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-error">
+    No schemes matched your current filter. <a href="{{ url_for('profile') }}">Click here to select "All Schemes"</a> in your profile.
+</div>
+{% endif %}
+
+<!-- 4. Helpful Quick-Support Guide for Marginalized Founders -->
+<div class="section-header" style="margin-top: 2.5rem;">
+    <div>
+        <h3>🧭 Quick Entrepreneur Toolkit</h3>
+        <p>Essential steps to apply safely without paying middlemen or agents</p>
+    </div>
+</div>
+
+<div class="features-grid">
+    <div class="card guide-card">
+        <div class="guide-step">Step 1</div>
+        <h4>Verify Required Certificates</h4>
+        <p>Keep your Aadhaar, Bank Passbook, Ration Card, and Community/Income certificates ready before applying.</p>
+    </div>
+    <div class="card guide-card">
+        <div class="guide-step">Step 2</div>
+        <h4>Free Udyam Registration</h4>
+        <p>Register your micro-business for free on <strong>udyamregistration.gov.in</strong> to unlock MSME priority benefits.</p>
+    </div>
+    <div class="card guide-card">
+        <div class="guide-step">Step 3</div>
+        <h4>Visit Local e-Sevai / CSC</h4>
+        <p>Print your matched scheme checklist and visit any nearby <strong>Tamil Nadu e-Sevai Maiyam</strong> for low-cost online filing.</p>
+    </div>
+</div>
+{% endif %}
+
+<script>
+function speakDashboardSummary() {
+    if (!('speechSynthesis' in window)) {
+        alert("Audio summary is supported in Chrome and Edge browsers.");
+        return;
+    }
+    window.speechSynthesis.cancel();
+    const text = "Vanakkam {{ session.get('user_name') }}. You currently have {{ matches|length }} government schemes matched to your profile. Click View All Matches to check your benefits and required documents.";
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-IN";
+    window.speechSynthesis.speak(speech);
+}
+</script>
+{% endblock %}
